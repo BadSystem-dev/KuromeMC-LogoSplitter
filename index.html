@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minecraft Logo &amp; Title Splitter Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght@400;700&family=Jersey+10&family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090b;
+    --surface:#0e0f12;
+    --surface2:#141519;
+    --surface3:#1a1c21;
+    --border:#20222a;
+    --border2:#2b2e38;
+    --text:#e8e9ec;
+    --muted:#8b8e98;
+    --faint:#5f636e;
+    --accent:#7ee06a;
+    --accent-d:#5cbf49;
+    --accent-soft:rgba(126,224,106,.12);
+    --radius:14px;
+    --radius-s:10px;
+    --ui:'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  ::selection{background:var(--accent-soft);color:var(--text)}
+  body{
+    position:relative;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--ui);
+    font-size:16px;
+    line-height:1.5;
+    min-height:100vh;
+    padding:56px 20px 96px;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  /* one very subtle top glow — that's the whole background */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(90% 55% at 50% -10%,rgba(126,224,106,.06) 0,transparent 60%);
+  }
+
+  .wrap{max-width:840px;margin:0 auto;position:relative}
+
+  /* ---------------- HERO ---------------- */
+  .hero{margin:0 0 44px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);
+    padding:6px 12px;margin-bottom:22px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:999px;
+  }
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+
+  h1{
+    font-family:var(--ui);
+    font-size:clamp(30px,6vw,52px);
+    font-weight:700;
+    line-height:1.04;
+    letter-spacing:-.03em;
+    margin:0 0 16px;
+    color:#fff;
+  }
+  h1 .accent{color:var(--accent)}
+  .sub{color:var(--muted);margin:0;font-size:18px;max-width:560px;line-height:1.55}
+  .sub .tag{color:var(--text)}
+
+  /* cards / panels */
+  .panel{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 20px 50px -30px rgba(0,0,0,.9);
+    padding:28px;
+    margin-bottom:20px;
+  }
+
+  /* tabs — segmented control */
+  .tabs{
+    display:inline-flex;gap:4px;margin:0 0 20px;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:999px;padding:4px;
+  }
+  .tab{
+    font-family:var(--ui);
+    font-size:14px;font-weight:600;
+    color:var(--muted);
+    background:transparent;
+    border:none;
+    border-radius:999px;
+    padding:9px 18px;
+    cursor:pointer;
+    user-select:none;
+    transition:color .18s,background .18s;
+  }
+  .tab:hover{color:var(--text)}
+  .tab.active{
+    background:var(--surface3);
+    color:#fff;
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 2px 8px -2px rgba(0,0,0,.6);
+  }
+
+  .mode{display:none}
+  .mode.active{display:block;animation:fadeUp .28s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  label{
+    display:block;font-size:12px;font-weight:600;color:var(--muted);
+    margin:0 0 8px;text-transform:uppercase;letter-spacing:.08em;
+  }
+  textarea, input[type=text]{
+    width:100%;
+    background:var(--surface2);
+    color:var(--text);
+    border:1px solid var(--border2);
+    border-radius:var(--radius-s);
+    font-family:var(--ui);
+    font-size:15px;
+    padding:12px 14px;
+    resize:vertical;
+    outline:none;
+    transition:border-color .18s,box-shadow .18s;
+  }
+  textarea::placeholder,input::placeholder{color:var(--faint)}
+  textarea:focus, input[type=text]:focus{
+    border-color:var(--accent-d);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  textarea{min-height:56px}
+
+  .row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;margin-top:22px}
+  .field{flex:1;min-width:150px}
+
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .emoji-btn{
+    background:var(--surface2);
+    border:1px solid var(--border2);
+    border-radius:var(--radius-s);
+    padding:6px;
+    cursor:pointer;
+    width:46px;height:46px;
+    display:flex;align-items:center;justify-content:center;
+    transition:border-color .15s,background .15s,transform .1s;
+  }
+  .emoji-btn:hover{background:var(--surface3);border-color:var(--accent-d);transform:translateY(-2px)}
+  .emoji-btn:active{transform:translateY(0)}
+  .emoji-btn canvas{display:block;image-rendering:pixelated}
+
+  input[type=color]{
+    width:100%;height:46px;border:1px solid var(--border2);border-radius:var(--radius-s);
+    background:var(--surface2);padding:5px;cursor:pointer;
+  }
+  input[type=range]{width:100%;accent-color:var(--accent);height:24px;cursor:pointer}
+  .sizeval{color:var(--accent);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+
+  .check{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-size:15px;color:var(--text)}
+  .check input{width:18px;height:18px;accent-color:var(--accent)}
+
+  /* drop zone */
+  .drop{
+    position:relative;
+    border:1.5px dashed var(--border2);
+    border-radius:var(--radius);
+    background:var(--surface2);
+    padding:48px 18px;
+    text-align:center;
+    cursor:pointer;
+    color:var(--muted);
+    transition:background .18s,border-color .18s;
+  }
+  .drop:hover{background:var(--surface3);border-color:var(--faint)}
+  .drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--text);border-style:solid}
+  .drop b{color:var(--accent)}
+
+  /* outputs */
+  .out-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:640px){.out-grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--surface2);
+    border:1px solid var(--border);border-radius:var(--radius-s);padding:16px;
+  }
+  .card h3{
+    font-family:var(--ui);font-size:14px;font-weight:600;margin:0 0 4px;color:var(--text);
+  }
+  .card p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.5;min-height:38px}
+
+  .stage{border:1px solid var(--border);border-radius:8px;overflow:hidden;padding:10px;display:flex;justify-content:center}
+  /* transparency checkerboard */
+  .stage.transp{
+    background-color:#1a1c21;
+    background-image:
+      linear-gradient(45deg,#15171b 25%,transparent 25%,transparent 75%,#15171b 75%),
+      linear-gradient(45deg,#15171b 25%,transparent 25%,transparent 75%,#15171b 75%);
+    background-size:24px 24px;
+    background-position:0 0,12px 12px;
+  }
+  /* dirt-ish menu background for in-game preview */
+  .stage.menu{
+    background:
+      repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 4px),
+      linear-gradient(#3a2c1e,#241a10);
+    background-blend-mode:overlay;
+  }
+  canvas.preview{width:100%;height:auto;max-width:360px;image-rendering:pixelated;display:block}
+
+  .dl{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;margin-top:22px;
+    font-family:var(--ui);font-size:15px;font-weight:600;color:#0a1207;
+    background:var(--accent);
+    border:none;
+    border-radius:var(--radius-s);
+    padding:15px;cursor:pointer;text-align:center;
+    transition:background .18s,transform .08s,box-shadow .18s;
+    box-shadow:0 8px 24px -10px rgba(126,224,106,.6);
+  }
+  .dl:hover{background:#8fe97c;box-shadow:0 10px 30px -8px rgba(126,224,106,.75)}
+  .dl:active{transform:translateY(1px)}
+
+  select{
+    font-family:var(--ui);font-size:14px;color:var(--text);
+    background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-s);
+    padding:11px 14px;cursor:pointer;outline:none;transition:border-color .18s,box-shadow .18s;
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%238b8e98' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;
+  }
+  select:focus{border-color:var(--accent-d);box-shadow:0 0 0 3px var(--accent-soft)}
+  .layoutbar{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    margin:0 0 20px;padding:14px 18px;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-s);
+  }
+  .layoutbar label{margin:0}
+  .layoutbar select{flex:1;min-width:220px}
+  .hint{
+    font-size:13.5px;color:var(--muted);margin-top:18px;line-height:1.6;
+    padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-s);
+  }
+  .hint code{color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:6px;font-size:12.5px}
+  .tag{display:inline-block;background:var(--surface3);border:1px solid var(--border2);padding:1px 8px;border-radius:6px;color:var(--text);font-size:13px;margin:0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="kicker">Resource Pack Tool</span>
+    <h1>Minecraft Logo <span class="accent">Splitter</span></h1>
+    <p class="sub">Готовим <span class="tag">minecraft.png</span> для ресурс-пака: левая половина — сверху, правая — снизу.</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-mode="text">🅰 ТЕКСТОВЫЙ ГЕНЕРАТОР</div>
+    <div class="tab" data-mode="image">🖼 НАРЕЗКА PNG</div>
+  </div>
+
+  <div class="layoutbar">
+    <label>Формат</label>
+    <select id="layout">
+      <option value="moj">mojangstudios.png — во всю ширину (512×512)</option>
+      <option value="title">minecraft.png — ванильная сетка (256×256)</option>
+    </select>
+  </div>
+
+  <!-- ================= MODE 1: TEXT ================= -->
+  <div class="mode active" id="mode-text">
+    <div class="panel">
+      <label for="txt">Строка 1 — главная</label>
+      <textarea id="txt" spellcheck="false">KuromeMC</textarea>
+
+      <label for="txt2" style="margin-top:14px">Строка 2 — меньше (необязательно)</label>
+      <textarea id="txt2" spellcheck="false" placeholder="например: Добро пожаловать!">Добро пожаловать!</textarea>
+
+      <div style="margin-top:14px">
+        <label>Пиксельные эмодзи (в активную строку, по курсору)</label>
+        <div class="btns" id="emojiBar"></div>
+      </div>
+
+      <div class="row">
+        <div class="field" style="max-width:240px">
+          <label for="font">Шрифт</label>
+          <select id="font" style="width:100%">
+            <option value="Pixelify Sans">Pixelify Sans (RU/EN)</option>
+            <option value="Handjet">Handjet — точки (RU/EN)</option>
+            <option value="Press Start 2P">Press Start 2P (EN)</option>
+            <option value="VT323">VT323 — терминал (EN)</option>
+            <option value="Jersey 10">Jersey 10 — узкий (EN)</option>
+            <option value="Silkscreen">Silkscreen — мелкий (EN)</option>
+          </select>
+        </div>
+        <div class="field" style="max-width:140px">
+          <label for="color">Цвет</label>
+          <input type="color" id="color" value="#e0e0e0">
+        </div>
+        <div class="field">
+          <label for="size">Размер 1 <span class="sizeval" id="sizeval">80</span></label>
+          <input type="range" id="size" min="28" max="180" value="80">
+        </div>
+        <div class="field">
+          <label for="size2">Размер 2 <span class="sizeval" id="size2val">44</span></label>
+          <input type="range" id="size2" min="16" max="140" value="44">
+        </div>
+        <div class="field" style="max-width:170px">
+          <label>Объём / тень</label>
+          <label class="check"><input type="checkbox" id="d3" checked> 3D-объём</label>
+        </div>
+      </div>
+      <div class="hint">
+        Кириллицу поддерживают только <code>Pixelify Sans</code> и <code>Handjet</code> — в остальных RU-буквы возьмутся из Pixelify Sans.<br>
+        Коды эмодзи: <code>:skull:</code> <code>:heart:</code> <code>:star:</code> <code>:creeper:</code> <code>:sword:</code>
+      </div>
+    </div>
+    <div class="panel" id="outputText"></div>
+  </div>
+
+  <!-- ================= MODE 2: IMAGE ================= -->
+  <div class="mode" id="mode-image">
+    <div class="panel">
+      <label>Загрузите готовый PNG (логотип в одну строку)</label>
+      <div class="drop" id="drop">
+        <div style="font-size:30px;margin-bottom:8px">⬇ 🖼 ⬇</div>
+        Перетащите <b>.png</b> сюда или <b>нажмите</b>, чтобы выбрать файл.<br>
+        <span style="font-size:15px">Скрипт разрежет картинку ровно пополам по вертикали.</span>
+      </div>
+      <input type="file" id="file" accept="image/png,image/*" hidden>
+      <div class="hint">Картинка делится пополам: левая часть → верхняя строка, правая часть → нижняя строка (сетка MINEC / RAFT).</div>
+    </div>
+    <div class="panel" id="outputImage"></div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ---------------- Pixel sprites ---------------- */
+const PAL = {
+  '.':null,
+  'W':'#ededed','B':'#161616','G':'#8a8a8a',
+  'R':'#dd2e44','D':'#a01827',
+  'Y':'#f6c700',
+  'g':'#5fa83a','d':'#3c6b25',
+  'S':'#cdd4db','s':'#8b939b',
+  'b':'#7a4a1e'
+};
+const SPRITES = {
+  skull:[
+    ".WWWWWW.",
+    "WWWWWWWW",
+    "WBBWWBBW",
+    "WBBWWBBW",
+    "WWWWWWWW",
+    "WWBBBBWW",
+    "WBWBBWBW",
+    ".W.WW.W."
+  ],
+  heart:[
+    ".RR..RR.",
+    "RRRRRRRR",
+    "RRRRRRRR",
+    "RRRRRRRR",
+    ".RRRRRR.",
+    "..RRRR..",
+    "...RR...",
+    "........"
+  ],
+  star:[
+    "...YY...",
+    "..YYYY..",
+    "YYYYYYYY",
+    ".YYYYYY.",
+    "..YYYY..",
+    ".YYYYYY.",
+    ".YY..YY.",
+    "Y......Y"
+  ],
+  creeper:[
+    "gggggggg",
+    "gggggggg",
+    "gBBggBBg",
+    "gBBggBBg",
+    "gggBBggg",
+    "ggBBBBgg",
+    "ggBBBBgg",
+    "ggBggBgg"
+  ],
+  sword:[
+    "...S...",
+    "..SSS..",
+    "..SSS..",
+    "..SSS..",
+    "..SSS..",
+    ".bSSSb.",
+    "..bbb..",
+    "...b...",
+    "...b..."
+  ]
+};
+const EMOJI_ORDER = [
+  {name:'skull',  code:':skull:'},
+  {name:'heart',  code:':heart:'},
+  {name:'star',   code:':star:'},
+  {name:'creeper',code:':creeper:'},
+  {name:'sword',  code:':sword:'}
+];
+
+/* ---------------- helpers ---------------- */
+function shade(hex,f){
+  hex=hex.replace('#','');
+  if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');
+  let r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);
+  return 'rgb('+r+','+g+','+b+')';
+}
+function spriteDims(name,h){
+  const g=SPRITES[name];
+  const rows=g.length, cols=g[0].length;
+  const cell=h/rows;
+  return {cols,rows,cell,w:cols*cell,h:rows*cell};
+}
+function drawSprite(ctx,name,x,y,h,shadow){
+  const g=SPRITES[name];
+  const rows=g.length, cols=g[0].length;
+  const cell=h/rows;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const ch=g[r][c];
+      let col=PAL[ch];
+      if(!col) continue;
+      if(shadow) col=shade(col,0.4);
+      ctx.fillStyle=col;
+      ctx.fillRect(
+        Math.floor(x+c*cell),
+        Math.floor(y+r*cell),
+        Math.ceil(cell)+1,
+        Math.ceil(cell)+1
+      );
+    }
+  }
+}
+
+/* ---------------- tokenize text ---------------- */
+function tokenize(str){
+  const parts=str.split(/(:(?:skull|heart|star|creeper|sword):)/g);
+  const toks=[];
+  for(const p of parts){
+    if(!p) continue;
+    const m=p.match(/^:(skull|heart|star|creeper|sword):$/);
+    if(m) toks.push({type:'sprite',name:m[1]});
+    else toks.push({type:'text',value:p});
+  }
+  return toks;
+}
+
+/* ---------------- render text -> source canvas ---------------- */
+function renderLineCanvas(text,size,color,is3d,fontFamily){
+  const m=document.createElement('canvas').getContext('2d');
+  // primary font + Cyrillic-capable fallbacks (per-glyph fallback in canvas)
+  const font=`${size}px "${fontFamily}", "Pixelify Sans", "Handjet", monospace`;
+  m.font=font;
+
+  const tokens=tokenize(text);
+  const sprH=size;                 // sprite height = font size
+  const sprGap=size*0.12;
+  // measure widths
+  const widths=tokens.map(t=>{
+    if(t.type==='text') return m.measureText(t.value).width;
+    return spriteDims(t.name,sprH).w + sprGap*2;
+  });
+  const totalW=widths.reduce((a,b)=>a+b,0);
+  const depth=is3d?Math.max(2,Math.round(size*0.16)):0;
+  const padX=Math.ceil(size*0.25);
+  const padY=Math.ceil(size*0.18);
+
+  const W=Math.max(2,Math.ceil(totalW)+padX*2+depth);
+  const H=Math.ceil(size*1.25)+padY*2+depth;
+
+  const cv=document.createElement('canvas');
+  cv.width=W; cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  ctx.font=font;
+  ctx.textBaseline='top';
+
+  // shadow / 3d layers
+  let x=padX;
+  const y=padY;
+  for(let i=0;i<tokens.length;i++){
+    const t=tokens[i], w=widths[i];
+    if(depth>0){
+      for(let d=depth;d>=1;d--){
+        if(t.type==='text'){
+          ctx.fillStyle=shade(color,0.42);
+          ctx.fillText(t.value,x+d,y+d);
+        }else{
+          drawSprite(ctx,t.name,x+sprGap+d,y+d,sprH,true);
+        }
+      }
+    }
+    // main
+    if(t.type==='text'){
+      ctx.fillStyle=color;
+      ctx.fillText(t.value,x,y);
+      // top highlight for depth feel
+      if(depth>0){
+        ctx.fillStyle=shade(color,1.25);
+        ctx.globalAlpha=0.0; // subtle: skip, keep clean
+        ctx.globalAlpha=1;
+      }
+    }else{
+      drawSprite(ctx,t.name,x+sprGap,y,sprH,false);
+    }
+    x+=w;
+  }
+  return trimCanvas(cv);
+}
+
+/* trim transparent margins so the split is on real content */
+function trimCanvas(cv){
+  const ctx=cv.getContext('2d');
+  const {width:w,height:h}=cv;
+  if(w<2||h<2) return cv;
+  const data=ctx.getImageData(0,0,w,h).data;
+  let minX=w,minY=h,maxX=0,maxY=0,found=false;
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      if(data[(y*w+x)*4+3]>8){
+        found=true;
+        if(x<minX)minX=x; if(x>maxX)maxX=x;
+        if(y<minY)minY=y; if(y>maxY)maxY=y;
+      }
+    }
+  }
+  if(!found) return cv;
+  const nw=maxX-minX+1, nh=maxY-minY+1;
+  const out=document.createElement('canvas');
+  out.width=nw; out.height=nh;
+  out.getContext('2d').drawImage(cv,minX,minY,nw,nh,0,0,nw,nh);
+  return out;
+}
+
+/* ---------------- compose: split + merged ----------------
+   Two supported texture formats:
+
+   • moj  (mojangstudios.png, 512x512): each half spans the FULL width.
+     top row  = left half  (x:0..512)
+     bottom row= right half (x:0..512)
+     The loader maps top-half -> left of screen, bottom-half -> right.
+
+   • title (vanilla minecraft.png, 256x256): narrow logo blocks.
+     left half  <- UV (0,  0, 155, 44)   right half <- UV (0, 45, 155, 44)
+     The game draws both blocks side by side at the SAME screen Y.       */
+function mkCanvas(n){const c=document.createElement('canvas');c.width=n;c.height=n;return c;}
+function ctx2d(c){const x=c.getContext('2d');x.imageSmoothingEnabled=true;return x;}
+
+function compose(src, layout){
+  const w=src.width, h=src.height;
+  const splitX=Math.floor(w/2);
+  const leftW=splitX, rightW=w-splitX;
+
+  if(layout==='title'){
+    const OUT=256, B_W=155, B_H=44, TOP_Y=0, BOT_Y=45;
+    const scale=Math.min((B_W*2)/w, B_H/h);
+    const sL=leftW*scale, sR=rightW*scale, sH=h*scale;
+    const yOff=(B_H - sH)/2;
+
+    const arch=mkCanvas(OUT), a=ctx2d(arch);
+    a.drawImage(src, 0,0,leftW,h,       B_W - sL, TOP_Y + yOff, sL, sH); // left -> seam
+    a.drawImage(src, splitX,0,rightW,h, 0,        BOT_Y + yOff, sR, sH); // right -> seam
+
+    const game=mkCanvas(OUT), g=ctx2d(game);
+    const sx=(OUT-(sL+sR))/2, cy=(OUT-sH)/2;
+    g.drawImage(src, 0,0,leftW,h,       sx,      cy, sL, sH);
+    g.drawImage(src, splitX,0,rightW,h, sx + sL, cy, sR, sH);
+    return {arch,game,out:OUT};
+  }
+
+  /* ---- moj: full-width two rows (default, like mojangstudios.png) ---- */
+  const OUT=512;
+  const scale=OUT/Math.max(leftW,rightW);     // wider half fills full width
+  const sL=leftW*scale, sR=rightW*scale, sH=h*scale;
+  const band=OUT/2;
+  const y1=(band - sH)/2;                       // top row centered in top band
+  const y2=band + (band - sH)/2;                // bottom row centered in bottom band
+
+  const arch=mkCanvas(OUT), a=ctx2d(arch);
+  a.drawImage(src, 0,0,leftW,h,       0, y1, sL, sH);  // top  = LEFT half, full width
+  a.drawImage(src, splitX,0,rightW,h, 0, y2, sR, sH);  // bottom= RIGHT half, full width
+
+  /* stitched single line preview */
+  const game=mkCanvas(OUT), g=ctx2d(game);
+  const sM=Math.min(OUT/w, OUT/h);
+  const gL=leftW*sM, gR=rightW*sM, gH=h*sM;
+  const sx=(OUT-(gL+gR))/2, cy=(OUT-gH)/2;
+  g.drawImage(src, 0,0,leftW,h,       sx,      cy, gL, gH);
+  g.drawImage(src, splitX,0,rightW,h, sx + gL, cy, gR, gH);
+  return {arch,game,out:OUT};
+}
+
+/* ---------------- output UI ---------------- */
+function buildOutput(container,title2){
+  container.innerHTML=`
+    <div class="out-grid">
+      <div class="card">
+        <h3>📦 Как файл лежит в архиве</h3>
+        <p>Текстура внутри ресурс-пака: левая половина — верхняя строка, правая — нижняя.</p>
+        <div class="stage transp"><canvas class="preview" data-role="arch"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>🎮 Как выглядит в меню</h3>
+        <p>Игра склеивает строки обратно в один цельный логотип.</p>
+        <div class="stage menu"><canvas class="preview" data-role="game"></canvas></div>
+      </div>
+    </div>
+    <button class="dl" data-role="dl">⬇ СКАЧАТЬ ТЕКСТУРУ (.png)</button>
+  `;
+  return {
+    arch:container.querySelector('[data-role=arch]'),
+    game:container.querySelector('[data-role=game]'),
+    dl:container.querySelector('[data-role=dl]')
+  };
+}
+
+const layoutEl=document.getElementById('layout');
+
+function paint(refs,src){
+  const {arch,game,out}=compose(src, layoutEl.value);
+  const ca=refs.arch, cg=refs.game;
+  ca.width=out; ca.height=out;
+  cg.width=out; cg.height=out;
+  ca.getContext('2d').drawImage(arch,0,0);
+  cg.getContext('2d').drawImage(game,0,0);
+  refs.dl.onclick=()=>{
+    const link=document.createElement('a');
+    link.download = layoutEl.value==='title' ? 'minecraft.png' : 'mojangstudios.png';
+    link.href=arch.toDataURL('image/png');
+    link.click();
+  };
+}
+
+/* ---------------- TEXT mode wiring ---------------- */
+const txtEl=document.getElementById('txt');
+const txt2El=document.getElementById('txt2');
+const fontEl=document.getElementById('font');
+const colorEl=document.getElementById('color');
+const sizeEl=document.getElementById('size');
+const sizeVal=document.getElementById('sizeval');
+const size2El=document.getElementById('size2');
+const size2Val=document.getElementById('size2val');
+const d3El=document.getElementById('d3');
+const outText=document.getElementById('outputText');
+let textRefs=null;
+
+/* remember which textarea the caret is in, for emoji insertion */
+let activeTA=txtEl;
+txtEl.addEventListener('focus',()=>activeTA=txtEl);
+txt2El.addEventListener('focus',()=>activeTA=txt2El);
+
+/* render several lines stacked & horizontally centered into one source canvas */
+function renderMultiline(lines,color,is3d,ff){
+  const cs=lines.filter(l=>l.text.trim().length)
+                .map(l=>renderLineCanvas(l.text,l.size,color,is3d,ff));
+  if(!cs.length) return renderLineCanvas(' ',40,color,false,ff);
+  const gap=Math.round(Math.max(...lines.map(l=>l.size))*0.30);
+  const W=Math.max(...cs.map(c=>c.width));
+  const H=cs.reduce((a,c)=>a+c.height,0)+gap*(cs.length-1);
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(1,W); cv.height=Math.max(1,H);
+  const x=cv.getContext('2d');
+  let y=0;
+  for(const c of cs){ x.drawImage(c,Math.round((W-c.width)/2),y); y+=c.height+gap; }
+  return cv;
+}
+
+function renderTextMode(){
+  if(!textRefs) textRefs=buildOutput(outText);
+  sizeVal.textContent=sizeEl.value;
+  size2Val.textContent=size2El.value;
+  const lines=[{text: txtEl.value.length?txtEl.value:' ', size:+sizeEl.value}];
+  if(txt2El.value.trim().length) lines.push({text:txt2El.value, size:+size2El.value});
+  const src=renderMultiline(lines,colorEl.value,d3El.checked,fontEl.value);
+  paint(textRefs,src);
+}
+[txtEl,txt2El,colorEl,sizeEl,size2El,d3El].forEach(el=>{
+  el.addEventListener('input',renderTextMode);
+  el.addEventListener('change',renderTextMode);
+});
+fontEl.addEventListener('change',()=>{
+  // make sure the picked face is loaded before measuring on canvas
+  if(document.fonts) document.fonts.load(`24px "${fontEl.value}"`).then(renderTextMode).catch(renderTextMode);
+  renderTextMode();
+});
+
+/* emoji bar buttons (rendered as pixel sprites) */
+const emojiBar=document.getElementById('emojiBar');
+EMOJI_ORDER.forEach(e=>{
+  const btn=document.createElement('div');
+  btn.className='emoji-btn';
+  btn.title=e.code;
+  const cv=document.createElement('canvas');
+  const px=4; const g=SPRITES[e.name];
+  cv.width=g[0].length*px; cv.height=g.length*px;
+  const c=cv.getContext('2d');
+  c.imageSmoothingEnabled=false;
+  drawSprite(c,e.name,0,0,g.length*px,false);
+  btn.appendChild(cv);
+  btn.addEventListener('click',()=>insertAtCursor(activeTA,e.code));
+  emojiBar.appendChild(btn);
+});
+function insertAtCursor(el,str){
+  const s=el.selectionStart??el.value.length;
+  const en=el.selectionEnd??el.value.length;
+  el.value=el.value.slice(0,s)+str+el.value.slice(en);
+  const pos=s+str.length;
+  el.selectionStart=el.selectionEnd=pos;
+  el.focus();
+  renderTextMode();
+}
+
+/* ---------------- IMAGE mode wiring ---------------- */
+const drop=document.getElementById('drop');
+const fileEl=document.getElementById('file');
+const outImage=document.getElementById('outputImage');
+let imgRefs=null;
+let lastImgSrc=null;
+
+function loadImageFile(file){
+  if(!file) return;
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{
+    const src=document.createElement('canvas');
+    src.width=img.naturalWidth; src.height=img.naturalHeight;
+    const c=src.getContext('2d');
+    c.imageSmoothingEnabled=false;
+    c.drawImage(img,0,0);
+    URL.revokeObjectURL(url);
+    if(!imgRefs) imgRefs=buildOutput(outImage);
+    lastImgSrc=trimCanvas(src);
+    paint(imgRefs,lastImgSrc);
+  };
+  img.onerror=()=>{ alert('Не удалось загрузить изображение.'); URL.revokeObjectURL(url); };
+  img.src=url;
+}
+drop.addEventListener('click',()=>fileEl.click());
+fileEl.addEventListener('change',e=>loadImageFile(e.target.files[0]));
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{
+  const f=e.dataTransfer.files[0];
+  loadImageFile(f);
+});
+
+/* ---------------- layout switch ---------------- */
+layoutEl.addEventListener('change',()=>{
+  renderTextMode();
+  if(imgRefs && lastImgSrc) paint(imgRefs,lastImgSrc);
+});
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('mode-'+t.dataset.mode).classList.add('active');
+  });
+});
+
+/* ---------------- init (wait for pixel font) ---------------- */
+function start(){ renderTextMode(); }
+if(document.fonts && document.fonts.load){
+  Promise.all(
+    ['"Press Start 2P"','"Pixelify Sans"','"Handjet"','"VT323"','"Jersey 10"','"Silkscreen"']
+      .map(f=>document.fonts.load('24px '+f).catch(()=>{}))
+  ).then(start).catch(start);
+  document.fonts.ready.then(()=>renderTextMode());
+}else{
+  window.addEventListener('load',start);
+}
+start();
+</script>
+</body>
+</html>
